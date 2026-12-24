@@ -14,15 +14,13 @@ import {
   type ProviderAdapterDriver,
   type ProviderAdapterDriverCreateInput,
 } from "@t3tools/provider-core/server/adapterDriver";
-import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSelfInvocation, type SelfInvocation } from "@t3tools/shared/nodeRuntime";
-import * as EffectAcpErrors from "effect-acp/errors";
+import type * as EffectAcpErrors from "effect-acp/errors";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
 import type * as Path from "effect/Path";
-import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import type * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
@@ -33,13 +31,12 @@ import {
   EMPRYO_APPROVALS_CONFIG_ID,
   empryoApprovalsForPolicy,
   empryoPermissionDisposition,
+  empryoPromptFailure,
   makeEmpryoAcpRuntime,
   normalizeEmpryoToolCall,
   requireEmpryoApprovals,
 } from "./acpSupport.ts";
 import { EMPRYO_DRIVER_KIND, EmpryoProviderCapabilities } from "./constants.ts";
-
-const isAcpRequestError = Schema.is(EffectAcpErrors.AcpRequestError);
 
 export interface EmpryoAdapterOptions {
   readonly instanceId: Parameters<typeof makeAcpAdapter>[0]["instanceId"];
@@ -95,14 +92,7 @@ function makeEmpryoAcpAdapterFlavor(options: EmpryoAdapterOptions): AcpAdapterFl
     ],
     permissionDisposition: empryoPermissionDisposition,
     normalizeToolCall: normalizeEmpryoToolCall,
-    promptFailure: (cause) =>
-      isAcpRequestError(cause)
-        ? makeProviderFailure({
-            class: "provider_error",
-            message: cause.errorMessage,
-            code: String(cause.code),
-          })
-        : undefined,
+    promptFailure: empryoPromptFailure,
     ...(options.assertComplete === undefined ? {} : { assertComplete: options.assertComplete }),
   };
 }

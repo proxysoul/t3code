@@ -19,6 +19,13 @@ AdapterContract.suite(
     runtimeDefaults: {
       configOptions: [
         {
+          id: "model",
+          name: "Model",
+          type: "select",
+          currentValue: "local/a",
+          options: [{ value: "local/a", name: "A" }],
+        },
+        {
           id: "approvals",
           name: "Approvals",
           type: "select",
@@ -33,7 +40,7 @@ AdapterContract.suite(
         settings: SETTINGS,
         environment: {},
         selfInvocation: yield* resolveSelfInvocation(),
-        defaultModel: () => Effect.undefined,
+        defaultModel: () => Effect.succeed("local/a"),
         makeRuntime: (input) => Effect.succeed(attach(input)),
       });
     }),

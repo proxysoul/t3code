@@ -9,6 +9,7 @@ import {
   type AcpToolCallState,
 } from "@t3tools/provider-acp/server/runtimeModel";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import type * as EffectAcpSchema from "effect-acp/compat";
 import * as EffectAcpErrors from "effect-acp/errors";
 import * as Effect from "effect/Effect";
@@ -58,6 +59,16 @@ export function normalizeEmpryoToolCall(tool: AcpToolCallState): AcpToolCallStat
     : tool;
 }
 
+const isAcpRequestError = Schema.is(EffectAcpErrors.AcpRequestError);
+
+export function empryoPromptFailure(cause: unknown) {
+  return makeProviderFailure({
+    class: "provider_error",
+    cause,
+    ...(isAcpRequestError(cause) ? { code: String(cause.code) } : {}),
+  });
+}
+
 type EmpryoConfigRuntime = Pick<
   AcpSessionRuntime.AcpSessionRuntime["Service"],
   "getConfigOptions" | "setConfigOption"
@@ -90,8 +101,15 @@ export const applyEmpryoModelSelection = Effect.fn("applyEmpryoModelSelection")(
     requested.length === 0 || requested === EMPRYO_DEFAULT_MODEL_SLUG
       ? yield* defaultModel
       : requested;
-  if (target === undefined || target === current) return current;
-  yield* runtime.setConfigOption(EMPRYO_MODEL_CONFIG_ID, target);
+  if (target === undefined) {
+    return yield* new EffectAcpErrors.AcpRequestError({
+      code: -32602,
+      errorMessage: "Empryo's default model could not be read.",
+      data: { configId: EMPRYO_MODEL_CONFIG_ID },
+    });
+  }
+  if (target === current) return current;
+  yield* runtime.setConfigOption(EMPRYO_MODEL_CONFIG_ID, target, { allowUnlistedValue: true });
   return target;
 });
 

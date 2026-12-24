@@ -55,7 +55,7 @@ function layerEmpryoProviderAdapterRegistryReplay(
         settings: DEFAULT_EMPRYO_SETTINGS,
         environment: {},
         selfInvocation: yield* resolveSelfInvocation(),
-        defaultModel: () => Effect.undefined,
+        defaultModel: () => Effect.succeed("local/stub-large"),
         makeRuntime: (runtimeInput) =>
           makeAcpReplayRuntime({
             transcript,

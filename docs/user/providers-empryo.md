@@ -15,7 +15,7 @@ Update Empryo on the server machine; T3 Code does not update it.
 
 ## Models
 
-The model picker lists the models of every provider you connected in Empryo. **Default** uses Empryo's default model for the project folder. Refresh the provider after connecting another one. Reasoning effort follows your Empryo settings.
+The model picker lists the models of the providers in your global Empryo config; providers set only in a project's `.empryo/config.json` are not listed. **Default** uses Empryo's default model for the project folder. Refresh the provider after connecting another one. Reasoning effort follows your Empryo settings.
 
 ## Permission modes
 
